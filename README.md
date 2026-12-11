@@ -159,3 +159,12 @@ This repository was previously `grill-me-codex` and `crucible`; GitHub redirects
 Community reports and proposed fixes from [@darian033](https://github.com/darian033), [@ujconsulting](https://github.com/ujconsulting), [@mraol08831](https://github.com/mraol08831), and [@Dwodgaming](https://github.com/Dwodgaming) informed the bidirectional update. [@tura-ai-agent](https://github.com/tura-ai-agent) contributed the pending Chinese/Japanese translations. See [community acknowledgments and PR reconciliation](ACKNOWLEDGMENTS.md) for what was incorporated, adapted, or remains open.
 
 [Claude Code Masterclass and Chase AI+](https://www.skool.com/chase-ai/about) · [MIT license](LICENSE)
+
+## Extras: status line and master prompt
+
+[`tools/`](tools) holds two optional Claude Code helpers, independent of the skills:
+
+- `statusline.js` shows context use, 5-hour and 7-day rate limits, and how long the prompt cache stays warm: `ctx ◑ 42% · 5h ◕ 73% · 7d ● 95% · cache warm 40m`. It reads the native fields when Claude Code provides them, and otherwise falls back to the transcript. Set it as `"statusLine": {"type": "command", "command": "node /path/to/tools/statusline.js"}`.
+- `master-prompt.js` is a `UserPromptSubmit` hook. A prompt that starts with `::m` is held back, and `claude -p` rewrites it into a stronger prompt. The hook shows the rewrite and saves it to `.claude/master-prompt/last.md`. Other prompts pass through untouched. Optional settings: `MASTER_PROMPT_MODEL`, `MASTER_PROMPT_CLAUDE` (the binary) and `MASTER_PROMPT_TIMEOUT_S`.
+
+Test them with `cd tools && node test/run.js`.
