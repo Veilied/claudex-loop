@@ -7,6 +7,13 @@
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
+    "remotion-best-practices": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+      "computedHash": "f4dfae9c1b7d3ae4af86983b706fbbeb539e9b771927d86daf0541d55186135e",
+      "skillPath": "skills/remotion-best-practices/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
     "vercel-cli-with-tokens": {
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "computedHash": "a294080c5464284c5ed06bde9e5bf0fb16981958600f4ae829eaab5d7f17d29a",
