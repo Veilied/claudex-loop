@@ -9,16 +9,25 @@ export const StickmanShort: React.FC = () => {
   return (
     <>
       <Track name="Scenes">
-        <Scene name="Arrival" durationInFrames={4 * fps} skyTop="#ff9a5a" skyBottom="#ffd36e">
+        <Scene name="Arrival" durationInFrames={3 * fps} shot="street" backgroundBlur={0} skyColor="#ffb27a" sunColor="#ffd9a0">
           <Stickman
             name="Hero (nervous)"
             mood="nervous"
             shirtColor="#bdb6a8"
             skinColor="#f2c48d"
-            style={{ position: "absolute", left: 330, top: 760 }}
+            style={{ position: "absolute", left: 420, top: 820, scale: 0.85 }}
           />
         </Scene>
-        <Scene name="Respawn" from={4 * fps} durationInFrames={4 * fps} skyTop="#6a5cff" skyBottom="#ff7ac6">
+        <Scene name="NPC reveal" from={3 * fps} durationInFrames={2.5 * fps} shot="overhead" backgroundBlur={0} skyColor="#ffb27a" sunColor="#ffd9a0">
+          <Stickman
+            name="Hero (tiny, overhead)"
+            mood="nervous"
+            shirtColor="#bdb6a8"
+            skinColor="#f2c48d"
+            style={{ position: "absolute", left: 640, top: 1080, scale: 0.22 }}
+          />
+        </Scene>
+        <Scene name="Respawn" from={5.5 * fps} durationInFrames={2.5 * fps} shot="closeup" backgroundBlur={7} skyColor="#c39bff" sunColor="#ffc2e0">
           <Stickman
             name="Hero (happy)"
             mood="happy"

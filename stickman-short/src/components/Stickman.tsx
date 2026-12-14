@@ -21,6 +21,8 @@ const StickmanInner: React.FC<{
       viewBox="0 0 420 900"
       style={{ overflow: "visible", ...style }}
     >
+      {/* Contact shadow keeps the flat character grounded in the 3D street */}
+      <ellipse cx={210} cy={885} rx={110} ry={22} fill="rgba(40,10,0,0.35)" />
       <g transform={`translate(0 ${bob})`}>
         {/* Legs */}
         <line x1={170} y1={560} x2={160} y2={880} stroke="#1a1a1a" strokeWidth={12} strokeLinecap="round" />
