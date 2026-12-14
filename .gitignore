@@ -1,3 +1,6 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# Large third-party skill (743 MB of media); restore with: npx skills install
+.claude/skills/directing-stickman-videos/

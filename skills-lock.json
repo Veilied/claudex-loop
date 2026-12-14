@@ -7,6 +7,13 @@
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
+    "directing-stickman-videos": {
+      "commit": "b45664e18657e50f62198bf47f19e52856b65ba3",
+      "computedHash": "c722d9c2cc24cd3968e2acf9a9f50b1831a2f68cf444700cc93518dbc2edf4c2",
+      "skillPath": "skills/directing-stickman-videos/SKILL.md",
+      "source": "kaomei/stickman-video-director",
+      "sourceType": "github"
+    },
     "remotion-best-practices": {
       "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
       "computedHash": "f4dfae9c1b7d3ae4af86983b706fbbeb539e9b771927d86daf0541d55186135e",
