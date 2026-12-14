@@ -18,6 +18,13 @@ const po = figure({ top: 'police', color: '#1f3358', hat: 'police', belt: true, 
 const po2 = figure({ top: 'police', color: '#1f3358', hat: 'police', belt: true, badge: true, mustache: '#2a2a2a', scale: 1.04 });
 const op = figure({ top: 'stripes', num: '88', shoes: 0xff7a1a, beard: '#5a3a28', scale: 1.1 });
 const jan = figure({ top: 'jan', hat: 'cap', capColor: 0x2f6fb0 });
+// background inmates in the neighbouring cells
+const in1 = figure({ top: 'stripes', num: '12', beard: '#3a2a20', scale: 1.02 });
+const in2 = figure({ top: 'stripes', num: '31', tuft: true, scale: .96 });
+const in3 = figure({ top: 'stripes', num: '09', stubble: true, scale: 1.05 });
+const mag = new THREE.Group(); scene.add(mag); mag.visible = false;
+{ const mt = canvasTex(256, 180, g => { g.fillStyle = '#d84a4a'; g.fillRect(0, 0, 256, 180); g.fillStyle = '#fff'; g.font = '900 40px Poppins'; g.textAlign = 'center'; g.fillText('CONES', 128, 50); g.fillText('WEEKLY', 128, 95); g.fillStyle = '#ff8a2a'; g.beginPath(); g.moveTo(128, 110); g.lineTo(150, 170); g.lineTo(106, 170); g.fill(); });
+  const mc = card(.34, .24, mt, mag); mc.material.side = THREE.DoubleSide; }
 
 // props that get attached to hands
 const heldCone = cone(scene, 0, 0, 1); heldCone.visible = false;
@@ -313,7 +320,18 @@ SH.exit = (t, d) => {
 };
 
 // ========== SCENE 4/5: hallway
-function hallBase() { useSet('hall'); }
+function hallBase() {
+  useSet('hall');
+  const T = G, z1 = cellZ(1), z2 = cellZ(2), z3 = cellZ(3);
+  // 201: leaning on the bars, bored, arms hanging through
+  in1.place(HX - 3.45, z1 + .3, Math.PI / 2); in1.face(T % 4.1 < .12 ? 'flat' : 'bored'); in1.body.rotation.x = .12;
+  in1.arm('L', 1.35, .25, .5 + Math.sin(T * 1.3) * .1); in1.arm('R', 1.35, .25, .5 + Math.sin(T * 1.1 + 1) * .1); in1.look(Math.sin(T * .4) * .35, .1);
+  // 202: sitting on the bunk reading a magazine
+  in2.place(HX - 6.3, z2 - .45, 0); in2.sit(.6); in2.face(T % 3.7 < .12 ? 'flat' : 'neutral'); in2.look(0, .35);
+  in2.arm('L', 1.1, .1, 1.3, -.35); in2.arm('R', 1.1, .1, 1.3, -.35); hold(in2, 'L', mag, [-.12, -.12, .08], [-1.2, 0, 0]);
+  // 203: leaning on the back wall, arms crossed
+  in3.place(HX - 6.9, z3 + .4, Math.PI / 2); in3.face(T % 5.3 < .12 ? 'flat' : 'sly'); crossArms(in3); in3.body.rotation.x = -.08; in3.look(.25 + Math.sin(T * .3) * .2, 0);
+}
 const P0 = [HX + .35, -4.25];   // where the prisoner meets guard 1 (they face each other along z)
 const G1P = [HX + .85, -5.75];
 const MOP = F => { hold(F, 'R', prMop, [0, -.05, .06], [-.2, 0, 0]); F.arm('R', .35, .3, .4); };
@@ -323,7 +341,7 @@ SH.walk = (t, d) => {
   const z = lerp(-1.8, -3.6, t / (d + 1.6));
   pr.place(HX + .1 + Math.sin(t * 3) * .1, z, Math.PI + Math.sin(t * 3) * .2); pr.walk(t * 5, .5, 0); pr.face('confident'); pr.look(.3 * Math.sin(t * 2), -.05);
   hold(pr, 'R', prMop, [0, -.05, .06], [-.25, 0, 0]); pr.arm('R', .55, .3 + Math.sin(t * 3) * .3, .4); pr.arm('L', .7, .1 + Math.sin(t * 3) * .2, .7);
-  camPath(t, [{ t: 0, p: [HX + 1.2, 1.55, -8.6], l: [HX + .1, 1.1, -2.4], fov: 42 }, { t: d, p: [HX + 1.0, 1.5, -8.2], l: [HX + .1, 1.15, -2.8], fov: 40 }]);
+  camPath(t, [{ t: 0, p: [HX + 1.8, 1.8, -8.2], l: [HX - .35, 1.5, -2.4], fov: 40 }, { t: d, p: [HX + 1.7, 1.75, -7.8], l: [HX - .35, 1.55, -2.8], fov: 39 }]);
   return { overlay: (ctx, t) => symbol(ctx, 'notes', ...headScreen(pr, .3).slice(0, 2), t, 0, d + 2, .8) };
 };
 SH.g1a = (t, d) => {

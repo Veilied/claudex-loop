@@ -352,6 +352,64 @@ export const CE = {};
   // drain + small rug + slippers
   const dr = cyl(.1, .1, .01, metal(0x50555c), g, 0, 16); dr.position.set(.9, .006, -2.6);
   const rug = rbox(1.1, .02, .7, .05, std(0x7a4a3a, .95), g); rug.position.set(-.6, .01, -2.4);
+  // ---- extra lived-in detail
+  const pipeM = metal(0x8a9098, .45), rustM = std(0x9a6a4a, .8);
+  // ceiling pipes along the back wall + a vertical drop in the corner
+  for (const [y, r, z] of [[3.55, .07, -4.38], [3.38, .045, -4.42]]) { const p = cyl(r, r, 4.4, pipeM, g, .25, 14); p.rotation.z = Math.PI / 2; p.position.set(0, y, z); }
+  for (const x of [-1.6, -.2, 1.2]) { const c = tm(new THREE.TorusGeometry(.085, .014, 6, 14), metal(0x555b62), g, .2); c.position.set(x, 3.55, -4.38); c.rotation.y = Math.PI / 2; }
+  const vp = cyl(.06, .06, 3.6, pipeM, g, .25, 14); vp.position.set(2.08, 1.8, -4.38);
+  for (const y of [.8, 2.0, 3.1]) box(.16, .05, .16, metal(0x555b62), g, .01).position.set(2.08, y, -4.38);
+  const valve = tm(new THREE.TorusGeometry(.09, .018, 6, 16), std(0xc0392b, .5), g, .2); valve.position.set(1.96, 1.2, -4.38); valve.rotation.y = Math.PI / 2;
+  // vent grille high on the back wall
+  const vent = new THREE.Group(); g.add(vent); vent.position.set(1.0, 3.05, -4.48);
+  rbox(.6, .36, .04, .02, metal(0x9aa0a8, .5), vent, .012); for (let i = 0; i < 5; i++) box(.52, .025, .03, metal(0x40454c), vent).position.set(0, -.12 + i * .06, .025);
+  // water stains on the ceiling/walls
+  const stainTex = canvasTex(256, 256, gg => { const rg = gg.createRadialGradient(128, 128, 20, 128, 128, 126); rg.addColorStop(0, 'rgba(120,95,55,.0)'); rg.addColorStop(.75, 'rgba(120,95,55,.22)'); rg.addColorStop(.9, 'rgba(110,85,50,.35)'); rg.addColorStop(1, 'rgba(110,85,50,0)'); gg.fillStyle = rg; gg.beginPath(); gg.ellipse(128, 128, 126, 96, .3, 0, 7); gg.fill(); });
+  for (const [x, y, z, ry, s] of [[-1.2, 3.74, -3.4, 0, 1.0], [1.4, 3.74, -1.2, 0, .7]]) { const st = card(1.1 * s, .9 * s, stainTex, g, { transparent: true }); st.position.set(x, y, z); st.rotation.x = Math.PI / 2; }
+  { const st = card(.8, 1.3, stainTex, g, { transparent: true }); st.position.set(-2.19, 2.9, -4.0); st.rotation.y = Math.PI / 2; }
+  // left wall above the bunk: scribbles + photos
+  const wallL = (w, h, draw, z, y, rz = 0) => poster(g, w, h, draw, -2.19, y, z, Math.PI / 2, rz);
+  const scrib = sign(g, 1.9, 1.0, (gg, w, h) => {
+    gg.scale(w / 1024, w / 1024);
+    gg.strokeStyle = 'rgba(40,40,46,.7)'; gg.fillStyle = 'rgba(40,40,46,.7)'; gg.lineWidth = 5; gg.lineCap = 'round';
+    gg.font = '700 44px Poppins'; gg.save(); gg.translate(60, 90); gg.rotate(-.08); gg.fillText('I WAS HERE', 0, 0); gg.restore();
+    gg.font = '700 34px Poppins'; gg.save(); gg.translate(560, 70); gg.rotate(.1); gg.fillText('day 3', 0, 0); gg.restore();
+    gg.save(); gg.translate(700, 330); gg.rotate(-.05); gg.fillText('cones > jail', 0, 0); gg.restore();
+    gg.beginPath(); gg.arc(190, 260, 46, 0, 7); gg.stroke(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; gg.beginPath(); gg.moveTo(190 + Math.cos(a) * 60, 260 + Math.sin(a) * 60); gg.lineTo(190 + Math.cos(a) * 85, 260 + Math.sin(a) * 85); gg.stroke(); }
+    gg.beginPath(); gg.moveTo(400, 300); gg.bezierCurveTo(370, 250, 320, 290, 400, 350); gg.bezierCurveTo(480, 290, 430, 250, 400, 300); gg.stroke();
+    gg.strokeStyle = 'rgba(200,80,40,.75)'; drawCone2D(gg, 610, 230, 1.2);
+    gg.strokeStyle = 'rgba(40,40,46,.6)'; gg.beginPath(); gg.moveTo(840, 140); for (let i = 0; i < 6; i++) gg.lineTo(860 + i * 22, 140 + (i % 2 ? 30 : 0)); gg.stroke();
+  }, { transparent: true }); scrib.position.set(-2.19, 2.25, -2.3); scrib.rotation.y = Math.PI / 2;
+  wallL(.32, .4, (gg, w, h) => { gg.fillStyle = '#fff'; gg.fillRect(0, 0, w, h); gg.fillStyle = '#8fd0ff'; gg.fillRect(16, 16, w - 32, h * .62); gg.fillStyle = '#5ab04a'; gg.fillRect(16, h * .5, w - 32, h * .16); drawCone2D(gg, w * .35, h * .48, 1.1); drawCone2D(gg, w * .62, h * .5, .9); gg.font = '700 26px Poppins'; gg.fillStyle = '#333'; gg.textAlign = 'center'; gg.fillText('the course', w / 2, h * .86); }, -3.2, 1.45, .08);
+  wallL(.3, .36, (gg, w, h) => { gg.fillStyle = '#fff'; gg.fillRect(0, 0, w, h); gg.fillStyle = '#ffd7a8'; gg.fillRect(16, 16, w - 32, h * .65); gg.fillStyle = '#f4f5f8'; gg.strokeStyle = '#15100d'; gg.lineWidth = 5; for (const [x, r] of [[.38, 34], [.64, 26]]) { gg.beginPath(); gg.arc(w * x, h * .38, r, 0, 7); gg.fill(); gg.stroke(); } gg.font = '700 26px Poppins'; gg.fillStyle = '#333'; gg.textAlign = 'center'; gg.fillText('mom ♥', w / 2, h * .88); }, -1.4, 1.5, -.1);
+  // under-bunk box + sneakers, folded clothes + towel
+  const crate = rbox(.55, .22, .4, .03, std(0x6b8a5a, .8), g, .012); crate.position.set(-1.6, .11, -2.1);
+  for (let i = 0; i < 3; i++) { const b = box(.08, .16, .3, std([0xe0d4b0, 0xd84a4a, 0x3a6ab0][i], .8), g, .008); b.position.set(-1.72 + i * .1, .27, -2.1); }
+  const fold = new THREE.Group(); g.add(fold); fold.position.set(-1.75, .73, -1.75);
+  for (let i = 0; i < 3; i++) { const c = rbox(.42, .07, .32, .03, std(i % 2 ? 0xf2f2f2 : 0x2a2a2e, .9), fold, .01); c.position.y = i * .075; c.rotation.y = (rnd(i) - .5) * .2; }
+  const hook = cyl(.015, .015, .12, metal(0x888), g, .3, 6); hook.rotation.x = Math.PI / 2; hook.position.set(1.05, 1.5, -4.43);
+  const towel = rbox(.34, .55, .03, .02, std(0x4aa3b8, .95), g, .01); towel.position.set(1.05, 1.2, -4.4); towel.rotation.z = .04;
+  for (let i = 0; i < 3; i++) box(.34, .03, .035, std(0xffffff, .9), towel).position.set(0, -.18 + i * .04, 0);
+  // small desk + stool with "the plan"
+  const desk = new THREE.Group(); g.add(desk); desk.position.set(1.72, 0, -1.25); desk.rotation.y = -Math.PI / 2;
+  rbox(1.0, .06, .5, .02, std(0xffffff, .7, { map: T.wood }), desk, .012).position.y = .78;
+  for (const [x, z] of [[-.45, -.2], [.45, -.2], [-.45, .2], [.45, .2]]) cyl(.025, .025, .78, metal(0x555b62), desk, .25, 8).position.set(x, .39, z);
+  const plan = card(.36, .26, canvasTex(360, 260, gg => { gg.fillStyle = '#fbf6e8'; gg.fillRect(0, 0, 360, 260); gg.strokeStyle = '#9ab8d8'; gg.lineWidth = 2; for (let i = 1; i < 8; i++) { gg.beginPath(); gg.moveTo(0, i * 32); gg.lineTo(360, i * 32); gg.stroke(); } gg.fillStyle = '#2a2a7a'; gg.font = '700 34px Poppins'; gg.fillText('PLAN:', 20, 50); gg.font = '700 26px Poppins'; gg.fillText('1. ???', 30, 110); gg.fillText('2. escape', 30, 160); gg.fillText('3. more cones', 30, 210); }), desk); plan.rotation.x = -Math.PI / 2; plan.position.set(-.15, .815, .02); plan.rotation.z = .15;
+  const pencil = cyl(.008, .008, .2, std(0xf0c419, .6), desk, .2, 6); pencil.rotation.set(0, 0, Math.PI / 2 - .3); pencil.position.set(.12, .82, .05);
+  const mug = cyl(.05, .045, .11, std(0xb0b8c0, .3, { metalness: .6 }), desk, .1, 14); mug.position.set(.32, .87, -.1);
+  const stool = new THREE.Group(); g.add(stool); stool.position.set(1.25, 0, -1.25);
+  cyl(.2, .2, .05, std(0xffffff, .7, { map: T.wood }), stool, .04, 20).position.y = .5; for (let i = 0; i < 3; i++) { const l = cyl(.02, .02, .5, metal(0x555b62), stool, .3, 6); const a = i / 3 * Math.PI * 2; l.position.set(Math.cos(a) * .13, .25, Math.sin(a) * .13); }
+  // corridor: alarm bell, wall phone, rules board, mop bucket, pipes
+  const bell = new THREE.Group(); g.add(bell); bell.position.set(2.6, 3.0, 3.03);
+  cyl(.14, .14, .08, std(0xd82a2a, .35), bell, .06, 20).rotation.x = Math.PI / 2; sph(.04, metal(0xdddddd), bell, .1).position.z = -.06;
+  sign(g, 1.1, .9, (gg, w, h) => { gg.fillStyle = '#f4efe0'; rrect(gg, 0, 0, w, h, 14); gg.fill(); gg.fillStyle = '#1f3d5c'; gg.fillRect(0, 0, w, 90); txt(gg, 'INMATE RULES', w / 2, 48, 52, '#fff'); gg.font = '700 30px Poppins'; gg.fillStyle = '#333'; gg.textAlign = 'left'; ['1. No escaping', '2. No digging', '3. No disguises', '4. Be nice'].forEach((l, i) => gg.fillText(l, 30, 150 + i * 70)); }).position.set(-4.4, 2.0, 3.03);
+  g.children[g.children.length - 1].rotation.y = Math.PI;
+  const pipe2 = cyl(.06, .06, 16, pipeM, g, .25, 14); pipe2.rotation.z = Math.PI / 2; pipe2.position.set(0, 3.5, 3.0);
+  const pipe3 = cyl(.04, .04, 16, rustM, g, .25, 12); pipe3.rotation.z = Math.PI / 2; pipe3.position.set(0, 3.32, 3.02);
+  bucket(g, 3.6, 2.6);
+  const cam2 = new THREE.Group(); g.add(cam2); cam2.position.set(-3.4, 3.4, 2.95);
+  rbox(.3, .14, .14, .03, std(0xeeeeee, .5), cam2, .01).position.z = -.12; box(.05, .05, .1, std(0x333), cam2).position.z = -.02;
+  sph(.025, emis(0xff2020, 3), cam2, 0, 8).position.set(.1, .03, -.2);
 }
 
 // ================================================================== HALLWAY (x=120, runs toward -z)
@@ -452,6 +510,62 @@ export const cellZ = k => 2 - 5 * k;    // centre z of cell 20k
   const key = sunLight(g, 0xfff0dd, .9, [2, 8, 4], [-1, 0, -6], 14, 2048); HA.key = key;
   // sun patches on floor through imaginary skylights for depth
   for (const z of [-4, -20, -36]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), additive(glowTex, 0xfff0d0, .25)); p.rotation.x = -Math.PI / 2; p.position.set(.6, .012, z); g.add(p); }
+  // ---- extra hallway detail
+  // close the gap before cell 201 with a wall + showers door
+  box(.3, 4, 5.0, std(0xffffff, .9, { map: T.block('#ece6d4', '#5d7f99', .5, [3, 1]) }), g).position.set(-3.05, 2, 2.0);
+  const shd = new THREE.Group(); g.add(shd); shd.position.set(-2.88, 0, 1.6); shd.rotation.y = Math.PI / 2;
+  rbox(1.3, 2.6, .08, .04, std(0x5a8a7a, .5), shd, .02).position.y = 1.3; sph(.06, metal(0xd8d8d8, .3), shd, .15).position.set(.48, 1.2, .08);
+  rbox(.5, .5, .04, .03, std(0x203040, .1), shd, .01).position.set(0, 1.85, .05);
+  sign(shd, .9, .22, (gg, w, h) => { gg.fillStyle = '#fff'; rrect(gg, 0, 0, w, h, 10); gg.fill(); txt(gg, 'SHOWERS', w / 2, h / 2 + 2, 70, '#2f6fb0'); }).position.set(0, 2.35, .06);
+  poster(g, .6, .8, (gg, w, h) => { gg.fillStyle = '#fff6e0'; gg.fillRect(0, 0, w, h); txt(gg, 'MOVIE', w / 2, 70, 64, '#c0392b'); txt(gg, 'NIGHT', w / 2, 140, 64, '#c0392b'); txt(gg, 'FRIDAY', w / 2, h - 120, 56, '#333'); txt(gg, '"The Great Escape"', w / 2, h - 60, 30, '#333', 700); }, -2.88, 2.1, 3.4, Math.PI / 2, .05);
+  const pipeM = metal(0x8a9098, .45);
+  for (const [y, r, x, col] of [[3.58, .075, 2.86, null], [3.4, .05, 2.9, 0x3a7ab0], [3.58, .05, -2.62, null]]) { const p = cyl(r, r, 49, col ? std(col, .5) : pipeM, g, .25, 14); p.rotation.x = Math.PI / 2; p.position.set(x, y, -20); }
+  for (let z = 3; z > -44; z -= 3) { box(.06, .22, .05, metal(0x555b62), g).position.set(2.88, 3.62, z); }
+  // painted floor line in front of the cells + stencil
+  box(.1, .006, 49, std(0xf0c419, .55), g, 0, false).position.set(-2.25, .003, -20);
+  for (const z of [-1.2, -11.2, -21.2]) { const st = card(1.6, .3, canvasTex(512, 96, gg => { gg.font = '900 62px Poppins'; gg.fillStyle = 'rgba(240,196,25,.85)'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.fillText('STAY BEHIND LINE', 256, 50); }), g, { transparent: true }); st.rotation.set(-Math.PI / 2, 0, Math.PI / 2); st.position.set(-1.95, .004, z); }
+  // security cameras
+  for (const z of [-2, -15, -28]) {
+    const c = new THREE.Group(); g.add(c); c.position.set(2.85, 3.45, z); c.rotation.y = -Math.PI / 2 - .5;
+    box(.05, .2, .05, metal(0x666), c).position.y = .1; const bd = rbox(.36, .16, .16, .04, std(0xeeeeee, .45), c, .012); bd.position.set(0, -.02, .12); bd.rotation.x = .3;
+    box(.06, .06, .04, std(0x222, .2), c).position.set(0, -.06, .3); sph(.022, emis(0xff2020, 4), c, 0, 8).position.set(.12, .02, .22);
+  }
+  // wall phone + drinking fountain + radiator
+  const ph = new THREE.Group(); g.add(ph); ph.position.set(2.98, 1.45, -4.6); ph.rotation.y = -Math.PI / 2;
+  rbox(.26, .42, .1, .03, std(0x2a2e34, .4), ph, .012); const hs = rbox(.08, .3, .08, .03, std(0x15171a, .4), ph, .012); hs.position.set(-.08, .02, .07);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) box(.035, .025, .015, std(0xdddddd, .4), ph).position.set(.03 + c * .05, .1 - r * .05, .055);
+  const fnt = new THREE.Group(); g.add(fnt); fnt.position.set(2.75, 0, -8.3); fnt.rotation.y = -Math.PI / 2;
+  rbox(.55, .22, .42, .06, metal(0xc3c8ce, .25), fnt, .015).position.y = .92; rbox(.3, .8, .12, .04, metal(0xb0b6bc, .3), fnt, .012).position.set(0, .45, -.14);
+  cyl(.018, .018, .08, metal(0xdddddd), fnt, .3, 8).position.set(.12, 1.06, .02); box(.08, .04, .06, std(0x3a7ab0, .4), fnt, .01).position.set(-.22, .99, .12);
+  const rad = new THREE.Group(); g.add(rad); rad.position.set(2.92, .45, -16.5); rad.rotation.y = -Math.PI / 2;
+  for (let i = 0; i < 12; i++) rbox(.07, .6, .12, .03, std(0xe6e2d6, .5), rad, .008).position.x = -.45 + i * .082;
+  // laundry door + hanging direction signs
+  const ld = new THREE.Group(); g.add(ld); ld.position.set(2.98, 0, -20.5); ld.rotation.y = -Math.PI / 2;
+  rbox(1.3, 2.6, .08, .04, std(0x4a7a9a, .5), ld, .02).position.y = 1.3; sph(.06, metal(0xd8d8d8, .3), ld, .15).position.set(.48, 1.2, .08);
+  sign(ld, .9, .22, (gg, w, h) => { gg.fillStyle = '#fff'; rrect(gg, 0, 0, w, h, 10); gg.fill(); txt(gg, 'LAUNDRY', w / 2, h / 2 + 2, 70, '#1f3d5c'); }).position.set(0, 2.35, .06);
+  for (const [z, a, b] of [[-9.8, 'CAFETERIA  →', '#2f8a4a'], [-19, 'INFIRMARY  →', '#c0392b']]) {
+    const hg = new THREE.Group(); g.add(hg); hg.position.set(.8, 3.25, z);
+    for (const s of [-1, 1]) cyl(.008, .008, .5, metal(0x888), hg, 0, 4).position.set(s * .6, .3, 0);
+    const sg = sign(hg, 1.5, .32, (gg, w, h) => { gg.fillStyle = b; rrect(gg, 0, 0, w, h, 16); gg.fill(); txt(gg, a, w / 2, h / 2 + 4, 76, '#fff'); }); sg.material.side = THREE.DoubleSide;
+  }
+  // posters on the right wall
+  const rposter = (w, h, z, y, draw) => poster(g, w, h, draw, 2.98, y, z, -Math.PI / 2);
+  rposter(.6, .8, -5.4, 2.2, (gg, w, h) => { gg.fillStyle = '#ffe9a8'; gg.fillRect(0, 0, w, h); txt(gg, 'SMILE!', w / 2, 80, 70, '#c0392b'); gg.fillStyle = '#fff'; gg.strokeStyle = '#15100d'; gg.lineWidth = 8; gg.beginPath(); gg.arc(w / 2, h * .55, 100, 0, 7); gg.fill(); gg.stroke(); gg.beginPath(); gg.arc(w / 2, h * .57, 55, .3, Math.PI - .3); gg.stroke(); gg.fillStyle = '#15100d'; for (const s of [-1, 1]) { gg.beginPath(); gg.arc(w / 2 + s * 35, h * .5, 10, 0, 7); gg.fill(); } txt(gg, "you're on camera", w / 2, h - 50, 36, '#333', 700); });
+  rposter(.7, .5, -7.6, 2.3, (gg, w, h) => { gg.fillStyle = '#e0f0ff'; gg.fillRect(0, 0, w, h); txt(gg, 'WASH', w / 2, h * .35, 80, '#2f6fb0'); txt(gg, 'YOUR HANDS', w / 2, h * .7, 60, '#2f6fb0'); });
+  rposter(.75, .95, -22.5, 2.2, (gg, w, h) => { gg.fillStyle = '#1f3d5c'; gg.fillRect(0, 0, w, h); txt(gg, 'GOOD', w / 2, 90, 80, '#ffe14d'); txt(gg, 'BEHAVIOR', w / 2, 170, 64, '#ffe14d'); txt(gg, '= EXTRA', w / 2, 300, 60, '#fff'); txt(gg, 'PUDDING', w / 2, 380, 70, '#fff'); });
+  // per-cell clutter so the background cells feel lived in
+  for (let k = 1; k <= 9; k++) {
+    if (k === 4) continue;
+    const zc = cellZ(k), ib = new THREE.Group(); g.add(ib); ib.position.set(-3, 0, zc);
+    const col = ['#c0392b', '#2f6fb0', '#2f8a4a', '#8a4ab0', '#e08a1a'][k % 5];
+    poster(ib, .6, .8, (gg, w, h) => { gg.fillStyle = col; gg.fillRect(0, 0, w, h); txt(gg, ['ROCK', 'GYM', 'BEACH', 'MOM', 'CATS'][k % 5], w / 2, h * .3, 80, '#fff'); gg.fillStyle = 'rgba(255,255,255,.85)'; gg.beginPath(); gg.arc(w / 2, h * .65, 70, 0, 7); gg.fill(); }, -4.24, 2.2, -.2 + rnd(k) * .6, Math.PI / 2, (rnd(k * 3) - .5) * .2);
+    const sh = box(.25, .05, .9, std(0xffffff, .7, { map: T.wood }), ib, .012); sh.position.set(-4.12, 1.55, 1.1);
+    for (let i = 0; i < 4; i++) box(.18, .2 + rnd(i + k) * .08, .07, std([0xc0392b, 0x2f6fb0, 0xe0b030, 0x3a9a5a][(i + k) % 4], .8), ib, .008).position.set(-4.12, 1.69, .8 + i * .09);
+    const rugc = rbox(1.0, .02, .7, .05, std([0x7a4a3a, 0x3a5a7a, 0x5a7a3a][k % 3], .95), ib); rugc.position.set(-2.2, .01, .3);
+    const lampG = glow(ib, 0xffd8a0, 1.8, .35); lampG.position.set(-2.2, 3.4, 0);
+    sph(.12, emis(0xffd8a0, 2.5), ib, .05, 12).position.set(-2.2, 3.7, 0);
+    if (k % 2) { const tw = rbox(.34, .5, .03, .02, std([0xd84a4a, 0x4aa3b8, 0xf0c419][k % 3], .95), ib, .01); tw.position.set(-4.22, 1.2, -1.4); tw.rotation.y = Math.PI / 2; }
+  }
 }
 
 // ================================================================== LOBBY (x=200)
