@@ -24,7 +24,7 @@ SHOTS = [
     ("hall",   "But your mom is asleep. Right down the hall.", 0.1, 0.6),
     ("window", "Another text. \"Lock your window.\"", 0.1, 0.25),
     ("open",   "The window you swore you closed... is wide open.", 0.1, 0.3),
-    ("slam",   "You slam it shut. Then... tap. Tap. Tap.", 0.1, 0.6),
+    ("slam",   "You slam it shut. Then... something taps on the glass.", 0.1, 1.9),
     ("reply",  "Hands shaking, you text back. \"Who is this?\"", 0.1, 0.35),
     ("answer", "The reply comes instantly. \"You. Sixty seconds from now.\"", 0.1, 0.8),
     ("knob",   "The knocking stops. Then, slowly... the doorknob starts to turn.", 0.2, 0.5),
@@ -76,7 +76,7 @@ def synth(text, ref, ex=0.45, cfg=0.4):
         print(f"   seed {seed}: {r:.2f} | {' '.join(w for w, _, _ in ws)}", flush=True)
         if best is None or r > best[0]:
             best = (r, a, ws)
-        if r >= 0.92:
+        if r >= 0.97:
             break
     sf.write(path, best[1], SR)
     return best[1], best[2]
@@ -88,11 +88,15 @@ def align(text, ws, offset):
     sn = [norm(w) for w in script]
     hn = [norm(w) for w, _, _ in ws]
     times = [None] * len(script)
-    for blk in difflib.SequenceMatcher(None, sn, hn).get_matching_blocks():
-        for k in range(blk.size):
-            _, a, b = ws[blk.b + k]
-            times[blk.a + k] = (a, b)
-    # "3:07" may come back as "3" + "07" etc: interpolate gaps
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, sn, hn, autojunk=False).get_opcodes():
+        if op == "equal":
+            for k in range(i2 - i1):
+                times[i1 + k] = (ws[j1 + k][1], ws[j1 + k][2])
+        elif op == "replace":  # e.g. "AM," heard as "a" ".m.": spread script words over the heard span
+            ni, nj = i2 - i1, j2 - j1
+            for k in range(ni):
+                ja, jb = j1 + (k * nj) // ni, j1 + max((k * nj) // ni, ((k + 1) * nj) // ni - 1)
+                times[i1 + k] = (ws[ja][1], ws[jb][2])
     for i in range(len(times)):
         if times[i] is None:
             prev = next((times[j][1] for j in range(i - 1, -1, -1) if times[j]), 0.0)

@@ -155,8 +155,9 @@ add(sfx, wind(du("open") + .4, .22), st("open"))
 slamT = cue("slam", "shut", 0, .7)
 add(sfx, wind(slamT + .1, .22) * np.linspace(1, .2, int((slamT + .1) * SR)), st("slam"))
 add(sfx, slam(), G("slam", slamT))
-for i in range(3):
-    add(sfx, tap(.6), G("slam", cue("slam", "tap", i, 2 + i * .6)))
+gl_end = S["slam"]["words"][-1]["b"]
+for i, off in enumerate([.3, .75, 1.2]):
+    add(sfx, tap(.6), G("slam", gl_end + off))
 # typing "who is this??"
 sendAt = T_who - st("reply")
 for k, x in enumerate(np.linspace(.2, sendAt - .25, len("who is this??"))):

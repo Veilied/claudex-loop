@@ -374,7 +374,7 @@ const fontLoads = ['ExtraBold:800', 'Black:900', 'Bold:700'].map(s => { const [n
 const fontP = Promise.all(fontLoads).then(() => { FONT_OK = true; clockShown = ''; paintClock('3:07'); });
 
 // one or two words at a time, like the reference
-function drawCaption(ctx, shot, t, y = H * .7) {
+function drawCaption(ctx, shot, t, y = H * .7, backing = false) {
   const words = shot.words; if (!words.length) return;
   const chunks = []; let cur = [];
   words.forEach((w, i) => { cur.push(w); const nxt = words[i + 1]; if (nxt && /^(AM|PM)/.test(nxt.w)) return; if (cur.length >= 2 || /[.,!?:]$/.test(w.w) || w.w.length > 7) { chunks.push(cur); cur = []; } });
@@ -387,6 +387,7 @@ function drawCaption(ctx, shot, t, y = H * .7) {
   ctx.save(); ctx.translate(W / 2, y); const sc = .88 + .12 * pop; ctx.scale(sc, sc);
   let size = 82; ctx.font = `800 ${size}px Poppins`; const tw = ctx.measureText(txt).width; if (tw > W - 120) { size *= (W - 120) / tw; ctx.font = `800 ${size}px Poppins`; }
   ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  if (backing) { const bw = ctx.measureText(txt).width + 70; ctx.fillStyle = 'rgba(10,10,16,.6)'; rrect(ctx, -bw / 2, -size * .95, bw, size * 1.3, size * .45); ctx.fill(); }
   ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText(txt, 4, 7);
   ctx.lineWidth = 12; ctx.strokeStyle = '#17110d'; ctx.strokeText(txt, 0, 0);
   ctx.fillStyle = mom ? '#ffc4d8' : (ch[0].q ? '#bfe0ff' : '#ffffff'); ctx.fillText(txt, 0, 0);
@@ -610,7 +611,7 @@ SH.open = (t, d) => {
   };
 };
 SH.slam = (t, d) => {
-  const tap0 = cue('slam', 'tap', 0, 2), tap1 = cue('slam', 'tap', 1, 2.6), tap2 = cue('slam', 'tap', 2, 3.2);
+  const gl = wordsEnd('slam', 3); const tap0 = gl + .3, tap1 = gl + .75, tap2 = gl + 1.2;
   const slamT = cue('slam', 'shut', 0, .7);
   const c2 = slamT + .35;
   return {
@@ -629,7 +630,7 @@ SH.slam = (t, d) => {
       you.armL.sh.rotation.set(-.3, 0, .3); you.armR.sh.rotation.set(-.3, 0, -.3);
       you.root.position.set(.55, 0, -1.9); you.root.rotation.y = Math.PI * .8;
       // the hand slides into view and taps
-      windowHand.visible = true; const app = ss(seg(t, c2, tap0 - .1));
+      windowHand.visible = true; const app = ss(seg(t, cue('slam', 'something', 0, c2 + .5) - .2, cue('slam', 'glass', 0, tap0 - .3)));
       const tapK = [tap0, tap1, tap2].reduce((a, kt) => a + (t >= kt ? Math.exp(-(t - kt) * 14) : 0), 0);
       windowHand.position.set(1.48, lerp(.7, 1.28, app), -3.17 + tapK * .03); windowHand.rotation.z = -.15;
       camPath(t, [{ t: c2, p: [2.2, 1.55, -1.2], l: [1.35, 1.3, -3.1], fov: 44 }, { t: d, p: [2.1, 1.5, -1.5], l: [1.38, 1.28, -3.1], fov: 40 }]);
@@ -764,7 +765,7 @@ window.renderFrame = (f) => {
   octx.drawImage(layerA, 0, 0);
   // soft vignette
   const g = octx.createRadialGradient(W / 2, H * .45, H * .28, W / 2, H * .5, H * .78); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(5,5,20,.42)'); octx.fillStyle = g; octx.fillRect(0, 0, W, H);
-  drawCaption(octx, s, t, H * .7);
+  drawCaption(octx, s, t, H * .7, !!info.blur);
   if (info.fadeOut) { octx.fillStyle = `rgba(0,0,0,${info.fadeOut})`; octx.fillRect(0, 0, W, H); }
   if (Tg < .3) { octx.fillStyle = `rgba(0,0,0,${1 - Tg / .3})`; octx.fillRect(0, 0, W, H); }
   return true;
